@@ -1,0 +1,59 @@
+services:
+    fpm:
+        build:
+            context: .
+            dockerfile: 'Dockerfile'
+        image: "fpm:${APP_ENV:-development}"
+        restart: on-failure
+        depends_on:
+            pgsql:
+                condition: service_healthy
+        volumes:
+            - './:/var/www'
+        networks:
+            - main
+        environment:
+            PHP_IDE_CONFIG: serverName=fpm
+
+    pgsql:
+        image: postgres:17.5
+        restart: on-failure
+        volumes:
+            - "pgsql:/var/lib/postgresql/data"
+        environment:
+            - POSTGRES_USER=${DB_USERNAME}
+            - POSTGRES_PASSWORD=${DB_PASSWORD}
+            - POSTGRES_DB=${DB_DATABASE}
+        healthcheck:
+            test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}" ]
+            interval: 10s
+            retries: 5
+            start_period: 30s
+            timeout: 10s
+        networks:
+            - main
+
+    redis:
+        image: 'redis:alpine'
+        restart: on-failure
+        command: [
+            "redis-server",
+            "--appendonly",
+            "yes",
+            "--replica-read-only",
+            "no"
+        ]
+        volumes:
+            - 'redis-data:/data'
+        networks:
+            - main
+
+networks:
+    main:
+        driver: bridge
+
+volumes:
+    pgsql:
+        driver: local
+    redis-data:
+        driver: local

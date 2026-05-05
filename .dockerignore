@@ -1,0 +1,12 @@
+/.composer
+/.env.local
+/.env.testing
+/.git
+/.gitignore
+/.gitkeep
+/.gitmodules
+.gitlab-ci.yml
+/.idea
+README.md
+docker-compose.*
+.bash_history
